@@ -20,18 +20,18 @@ https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/vtv8/playlist_720p.m3u8
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/vtv9/playlist_720p.m3u8
 #-------------------THVL-------------------#
 #EXTINF:-1 tvg-id="vinhlong1hd" group-title="Địa phương" tvg-logo="https://github.com/teamhday/LogoTV/blob/main/THVL1.png?raw=true",THVL1
-https://dethich.pw/thvl1/index.m3u8
+https://flive-llc.fptplay53.net/live/media/vinhlong1/live247-hls-avc-192/vinhlong1-avc1_5600000=10000-mp4a_140800_vie=20000.m3u8
 #EXTINF:-1 tvg-id="vinhlong2hd" group-title="Địa phương" tvg-logo="https://github.com/teamhday/LogoTV/blob/main/THVL2.png?raw=true",THVL2
-https://dethich.pw/thvl2/index.m3u8
+https://flive-llc.fptplay53.net/live/media/vinhlong2/live247-hls-avc-192/vinhlong2-avc1_5600000=10000-mp4a_140800_vie=20000.m3u8
 #EXTINF:-1 tvg-id="vinhlong3hd" group-title="Địa phương" tvg-logo="https://github.com/teamhday/LogoTV/blob/main/THVL3.png?raw=true",THVL3
-https://dethich.pw/thvl3/index.m3u8
+https://flive-llc.fptplay53.net/live/media/vinhlong3/live247-hls-avc-192/vinhlong3-avc1_5600000=10000-mp4a_140800_vie=20000.m3u8
 #EXTINF:-1 tvg-id="vinhlong4hd" group-title="Địa phương" tvg-logo="https://github.com/teamhday/LogoTV/blob/main/THVL4.png?raw=true",THVL4
-https://dethich.pw/thvl41/index.m3u8
+https://flive-llc.fptplay53.net/live/media/vinhlong4/live247-hls-avc-192/vinhlong4-avc1_5600000=10000-mp4a_140800_vie=20000.m3u8
 #-------------------HTV-------------------#
 #EXTINF:-1 tvg-id="htv7hd" group-title="HTV" tvg-logo="https://github.com/teamhday/LogoTV/blob/main/HTV7.png?raw=true",HTV7
-https://dethich.pw/htv7/index.m3u8
+https://flive-llc.fptplay53.net/live/media/htv7/live247-hls-avc-192/htv7-avc1_5600000=10000-mp4a_140800_vie=20000.m3u8
 #EXTINF:-1 tvg-id="htv9hd" group-title="HTV" tvg-logo="https://github.com/teamhday/LogoTV/blob/main/HTV9.png?raw=true",HTV9
-https://dethich.pw/htv9/index.m3u8
+https://flive-llc.fptplay53.net/live/media/htv9/live247-hls-avc-192/htv9-avc1_5600000=10000-mp4a_140800_vie=20000.m3u8
 #EXTINF:0 tvg-id="dongthap1" group-title="Địa phương (HD)" tvg-logo="https://i.imgur.com/UfOw13y.png",THĐT1 _ TH Đồng Tháp
 https://liveh34.vtvprime.vn/hls/DONGTHAPTV/index.m3u8
 #EXTINF:0 tvg-id="dongthap2" group-title="Địa phương (HD)" tvg-logo="https://i.imgur.com/WXebESa.png",THĐT2 Miền Tây
