@@ -1,0 +1,8 @@
+{
+  "vtv6": {
+    "primary": "https://vmttv.dpdns.org/tv360/?id=vtv6",
+    "backups": [
+      "https://flive-llc.fptplay53.net/live/media/vtv6/live247-hls-avc-192/vtv6-avc1_5600000=10000-mp4a_140800_vie=20000.m3u8"
+    ]
+  }
+}
