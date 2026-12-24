@@ -157,3 +157,5 @@ https://freem3u.xyz/api/live/play.m3u8?vid=14
 https://dethich.pw/htvthethao/index.m3u8
 #EXTINF:-1 group-title="TVB" tvg-logo="https://tvbaw-na.s3.us-west-1.amazonaws.com/hb/TVB%20Vietnam%20Banner_Side.jpg", TVB VIỆT NAM
 https://amg01868-amg01868c3-tvbanywhere-us-4491.playouts.now.amagi.tv/playlist1080p.m3u8
+#EXTINF:-1 group-title="VTV",VTV6 TEST FPT
+https://flive-llc.fptplay53.net/live/media/vtv6/live247-hls-avc-192/vtv6-avc1_5600000=10000-mp4a_140800_vie=20000.m3u8
