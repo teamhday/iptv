@@ -4,12 +4,16 @@
 </style>
 <header><div><b>SCTV</b><span>Quản lý IPTV</span></div></header>
 <main><h1>Danh sách kênh</h1>
-<section><h2>Playlist cho SS IPTV</h2><div class="row"><input aria-label="Địa chỉ playlist" readonly id="address" value="https://sctvb.pages.dev/playlist.m3u"><button id="copy">Sao chép</button></div></section>
+<section><h2>Playlist cho SS IPTV · sctv-app/sctv.m3u8</h2><div class="row"><input aria-label="Địa chỉ playlist" readonly id="address" value="https://sctvb.pages.dev/playlist.m3u"><button id="copy">Sao chép</button></div></section>
 <section><h2 id="title">Cập nhật nguồn phát</h2>
 <form id="login"><div class="row"><label>Mã quản trị<input type="password" required id="key" autocomplete="current-password"></label><button>Mở danh sách</button></div></form>
-<form hidden id="edit"><div class="row"><label>Chọn kênh<select id="channel"></select></label><label>Link nguồn mới<input id="url" type="url" required placeholder="https://…" autocomplete="off"></label></div>
+<form hidden id="edit">
+<label style="display:block;margin-bottom:16px">Danh sách cần chỉnh sửa<select id="list">
+<option value="tv">SS IPTV · sctv-app/sctv.m3u8</option>
+<option value="root">GitHub · sctv.m3u</option>
+</select></label><div class="row"><label>Chọn kênh<select id="channel"></select></label><label>Link nguồn mới<input id="url" type="url" required placeholder="https://…" autocomplete="off"></label></div>
 <p id="old"></p><div class="row"><button id="save">Lưu thay đổi</button><button id="lock" type="button">Đăng xuất</button></div></form>
-<p id="notice" role="status"></p></section><p>Link trên TV giữ nguyên khi bạn đổi nguồn. Sau khi lưu, hãy chờ Cloudflare triển khai xong rồi mở lại kênh.</p></main>
+<p id="notice" role="status"></p></section><p>Hai danh sách độc lập. Đổi nguồn trong sctv.m3u không ảnh hưởng đến playlist SS IPTV.</p></main>
 <script>
 const $=id=>document.getElementById(id);
 let data,secret;
@@ -24,22 +28,33 @@ function show(){
  $('notice').textContent='';
 }
 $('channel').onchange=show;
-$('login').onsubmit=async e=>{
- e.preventDefault();secret=$('key').value;$('notice').textContent='Đang tải danh sách…';
+async function loadList(list){
+ $('notice').textContent='Đang tải danh sách…';
+ const controls=document.querySelectorAll('form input,form select,form button');
+ controls.forEach(el=>el.disabled=true);
  try{
- data=await api('list');$('key').value='';$('channel').replaceChildren();
- data.channels.forEach((c,i)=>$('channel').add(new Option(c.group+' · '+c.name,i)));
- $('title').textContent='Cập nhật nguồn phát · '+data.channels.length+' kênh';
- $('login').hidden=true;$('edit').hidden=false;show();
- }catch(err){$('notice').textContent=err.message}
+  const result=await api('list',{list});
+  if(result.list!==list)throw Error('Hãy tải lại trang để cập nhật phiên bản mới.');
+  data=result;
+  $('list').value=list;$('key').value='';$('channel').replaceChildren();
+  data.channels.forEach((c,i)=>$('channel').add(new Option(c.group+' · '+c.name,i)));
+  $('title').textContent='Cập nhật nguồn phát · '+data.channels.length+' kênh';
+  $('login').hidden=true;$('edit').hidden=false;show();
+ }catch(err){$('list').value=data?.list||'tv';$('notice').textContent=err.message}
+ finally{controls.forEach(el=>el.disabled=false)}
+}
+$('login').onsubmit=e=>{e.preventDefault();secret=$('key').value;loadList('tv')};
+$('list').onchange=()=>{
+ if($('url').value&&!confirm('Bỏ link chưa lưu và đổi danh sách?')){$('list').value=data.list;return}
+ loadList($('list').value);
 };
 $('lock').onclick=()=>location.reload();
 $('edit').onsubmit=async e=>{
  e.preventDefault();const c=data.channels[$('channel').value],url=$('url').value.trim();
- if(!confirm('Đổi nguồn phát cho '+c.name+'?'))return;
- $('save').disabled=$('channel').disabled=$('url').disabled=true;$('notice').textContent='Đang lưu…';
- try{const j=await api('save',{sha:data.sha,id:c.id,url});data.sha=j.sha;c.url=url;c.active=false;show();$('notice').textContent='Đã lưu '+c.name+'. Chờ Cloudflare báo Success rồi mở lại kênh.'}
+ if(!confirm('Đổi nguồn phát cho '+c.name+' trong '+data.path+'?'))return;
+ $('list').disabled=$('save').disabled=$('channel').disabled=$('url').disabled=true;$('notice').textContent='Đang lưu…';
+ try{const j=await api('save',{list:data.list,sha:data.sha,id:c.id,url});data.sha=j.sha;c.url=url;c.active=data.list==='root';show();$('notice').textContent='Đã lưu '+c.name+' vào '+data.path+(c.active?'.':' · Chờ Cloudflare báo Success rồi mở lại kênh.')}
  catch(err){$('notice').textContent=err.message}
- finally{$('save').disabled=$('channel').disabled=$('url').disabled=false}
+ finally{$('list').disabled=$('save').disabled=$('channel').disabled=$('url').disabled=false}
 };
 </script></html>

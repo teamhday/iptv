@@ -39,3 +39,24 @@ for(const invalid of ['1234567','123456789','1234567a']){
  assert.equal((await post('list',{})).status,503);
 }
 env.ADMIN_KEY=originalKey;
+const second=fs.existsSync('../sctv.m3u')?fs.readFileSync('../sctv.m3u','utf8'):'#EXTM3U\n#EXTINF:-1,VTV1\nhttps://example.org/old';
+const other=parse(second);
+let count=0;
+globalThis.fetch=async (url,opts)=>{
+ const write=opts.method==='PUT';
+ assert.equal(url,'https://api.github.com/repos/test/test/contents/sctv.m3u'+(write?'':'?ref=main'));
+ if(write){
+  const lines=other.lines.slice();lines[other.channels[0].i]=edit.url;
+  assert.equal(Buffer.from(JSON.parse(opts.body).content,'base64').toString(),lines.join(''));
+  count++;return Response.json({content:{sha:'updated'}});
+ }
+ return Response.json({sha:'second',content:Buffer.from(second).toString('base64')});
+};
+assert.equal((await post('list',{list:'../other'})).status,400);
+const result=await (await post('list',{list:'root'})).json();
+assert.equal(result.channels.length,other.channels.length);
+assert.equal((await post('save',{...edit,list:'root'})).status,409);
+assert.equal((await post('save',{...edit,list:'root',sha:result.sha,id:result.channels[0].id})).status,200);
+assert.equal(count,1);
+assert.equal(await (await get('/playlist.m3u')).text(),playlist);
+console.log('OK second list',result.channels.length);
