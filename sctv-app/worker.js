@@ -9,7 +9,7 @@ function encode(text){
 async function admin(req,env){
  const u=new URL(req.url);
  if(req.method!=='POST'||req.headers.get('Origin')!==u.origin)return json({error:'Yêu cầu không hợp lệ'},403);
- if(!env.ADMIN_KEY||env.ADMIN_KEY.length<20)return json({error:'Cần đặt ADMIN_KEY tối thiểu 20 ký tự.'},503);
+ if(!env.ADMIN_KEY||(env.ADMIN_KEY.length<20&&!/^[0-9]{8}$/.test(env.ADMIN_KEY)))return json({error:'ADMIN_KEY cần đúng 8 chữ số hoặc ít nhất 20 ký tự.'},503);
  if(req.headers.get('Authorization')!=='Bearer '+env.ADMIN_KEY)return json({error:'Sai mã quản trị.'},401);
  if(!env.GH_TOKEN||!/^[-\w.]+\/[-\w.]+$/.test(env.GH_REPO||''))return json({error:'Thiếu GH_TOKEN hoặc GH_REPO.'},503);
  const api='https://api.github.com/repos/'+env.GH_REPO+'/contents/sctv-app/sctv.m3u8';

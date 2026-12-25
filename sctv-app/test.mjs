@@ -28,3 +28,14 @@ assert.equal((await post('save',edit)).status,200);
 assert.equal(saved,raw.replace(channels[0].url,edit.url));
 console.log('OK',channels.length,'dynamic URLs, metadata, redirects, auth, mock GitHub update');
 
+
+const originalKey=env.ADMIN_KEY;
+env.ADMIN_KEY='01234567';
+assert.equal((await post('list',{})).status,200);
+assert.equal((await post('list',{},'01234568')).status,401);
+assert.equal((await post('list',{},'1234567')).status,401);
+for(const invalid of ['1234567','123456789','1234567a']){
+ env.ADMIN_KEY=invalid;
+ assert.equal((await post('list',{})).status,503);
+}
+env.ADMIN_KEY=originalKey;
