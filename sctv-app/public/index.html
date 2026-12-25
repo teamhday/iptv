@@ -1,0 +1,45 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SCTV · Quản lý kênh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#122b40;font:16px/1.55 system-ui,sans-serif}main,header div{max-width:930px;margin:auto;padding:0 22px}header{background:#102c41;color:white}header div{display:flex;align-items:center;gap:14px;height:76px}b{letter-spacing:2px;font-size:23px}header span{border-left:1px solid #648097;padding-left:16px;color:#d3e3ee}h1{font-size:clamp(26px,5vw,36px);letter-spacing:-1px;margin:38px 0 22px}section{padding:26px;margin-bottom:20px;background:white;border:1px solid #d9e3ea;border-radius:16px}h2{font-size:19px;margin:0 0 16px}label{font-weight:600;font-size:14px;display:block;min-width:0}input,select,button{font:inherit;border:1px solid #b8cbd7;padding:12px;border-radius:9px;height:50px;min-width:0}input,select{width:100%;background:white;color:#122b40;font-size:16px}label input,label select{margin-top:6px}button{background:#007469;color:white;border:0;font-weight:600;cursor:pointer;padding-inline:20px}button:hover{background:#005950}button:disabled{opacity:.55}div.row{display:flex;align-items:end;gap:14px}div.row>:first-child{flex:1}#edit label+label{flex:2}p{color:#4c6678;font-size:14px;overflow-wrap:anywhere}#notice{font-weight:600;color:#00675e}#address{background:#edf7f6;border:0}#lock{background:#e8eff3;color:#153349}#notice:empty{display:none}@media(max-width:650px){div.row{display:grid;grid-template-columns:1fr}section{padding:18px}button{width:100%}main{padding:0 14px}}
+</style>
+<header><div><b>SCTV</b><span>Quản lý IPTV</span></div></header>
+<main><h1>Danh sách kênh</h1>
+<section><h2>Playlist cho SS IPTV</h2><div class="row"><input aria-label="Địa chỉ playlist" readonly id="address" value="https://sctvb.pages.dev/playlist.m3u"><button id="copy">Sao chép</button></div></section>
+<section><h2 id="title">Cập nhật nguồn phát</h2>
+<form id="login"><div class="row"><label>Mã quản trị<input type="password" required id="key" autocomplete="current-password"></label><button>Mở danh sách</button></div></form>
+<form hidden id="edit"><div class="row"><label>Chọn kênh<select id="channel"></select></label><label>Link nguồn mới<input id="url" type="url" required placeholder="https://…" autocomplete="off"></label></div>
+<p id="old"></p><div class="row"><button id="save">Lưu thay đổi</button><button id="lock" type="button">Đăng xuất</button></div></form>
+<p id="notice" role="status"></p></section><p>Link trên TV giữ nguyên khi bạn đổi nguồn. Sau khi lưu, hãy chờ Cloudflare triển khai xong rồi mở lại kênh.</p></main>
+<script>
+const $=id=>document.getElementById(id);
+let data,secret;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('address').value);$('copy').textContent='Đã sao chép'}catch{$('address').select()}};
+async function api(path,body={}){
+ const res=await fetch('/api/'+path,{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await res.json();if(!res.ok)throw Error(j.error);return j;
+}
+function show(){
+ const c=data.channels[$('channel').value];$('url').value='';
+ $('old').textContent=(c.active?'Nguồn hiện tại':'Đã lưu trên GitHub, chờ triển khai')+' · '+c.url;
+ $('notice').textContent='';
+}
+$('channel').onchange=show;
+$('login').onsubmit=async e=>{
+ e.preventDefault();secret=$('key').value;$('notice').textContent='Đang tải danh sách…';
+ try{
+ data=await api('list');$('key').value='';$('channel').replaceChildren();
+ data.channels.forEach((c,i)=>$('channel').add(new Option(c.group+' · '+c.name,i)));
+ $('title').textContent='Cập nhật nguồn phát · '+data.channels.length+' kênh';
+ $('login').hidden=true;$('edit').hidden=false;show();
+ }catch(err){$('notice').textContent=err.message}
+};
+$('lock').onclick=()=>location.reload();
+$('edit').onsubmit=async e=>{
+ e.preventDefault();const c=data.channels[$('channel').value],url=$('url').value.trim();
+ if(!confirm('Đổi nguồn phát cho '+c.name+'?'))return;
+ $('save').disabled=$('channel').disabled=$('url').disabled=true;$('notice').textContent='Đang lưu…';
+ try{const j=await api('save',{sha:data.sha,id:c.id,url});data.sha=j.sha;c.url=url;c.active=false;show();$('notice').textContent='Đã lưu '+c.name+'. Chờ Cloudflare báo Success rồi mở lại kênh.'}
+ catch(err){$('notice').textContent=err.message}
+ finally{$('save').disabled=$('channel').disabled=$('url').disabled=false}
+};
+</script></html>
